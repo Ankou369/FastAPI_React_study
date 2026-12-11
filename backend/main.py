@@ -27,8 +27,8 @@ def init_db():
                     ("サッカー部","スポーツ"),
                     ],
                 )
-        conn.commit()
-        conn.close()
+    conn.commit()
+    conn.close()
 
 init_db()
 
@@ -38,12 +38,6 @@ class CircleCreate(BaseModel):
     description: str = ""
 
 app = FastAPI()
-
-circles_data = [
-        {"id": 1, "name": "ロンロック", "category": "音楽"},
-        {"id": 2, "name": "クラッシックギター部", "category": "音楽"},
-        {"id": 3, "name": "サッカー部", "category": "スポーツ"},
-        ]
 
 @app.post("/api/circles", status_code=201)
 def create_circle(data: CircleCreate):
@@ -58,7 +52,7 @@ def create_circle(data: CircleCreate):
             "SELECT * FROM circles WHERE id = ?",(new_id,)
             ).fetchone()
     conn.close()
-    return dict()
+    return dict(row)
 
 @app.put("/api/circles/{circle_id}")
 def update_circle(circle_id: int, data: CircleCreate):
@@ -99,7 +93,7 @@ def get_circle(circle_id: int):
     conn.close()
     if row is None:
         raise HTTPException(status_code=404, detail="見つかりません")
-    return row
+    return dict(row)
 
 
 @app.get("/api/circles")
